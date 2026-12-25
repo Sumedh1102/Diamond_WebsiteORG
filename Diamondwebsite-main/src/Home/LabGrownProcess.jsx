@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from "react";
-import { ChevronLeft, ChevronRight, ArrowRight, Gem, FlaskConical, Zap, Layers, ScanSearch, Scissors, Award } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { ArrowRight, Gem, FlaskConical, Zap, Layers, ScanSearch, Scissors, Award } from "lucide-react";
 
 const steps = [
     {
@@ -113,31 +113,28 @@ const methods = [
 export default function LabGrownProcess() {
     const [activeStep, setActiveStep] = useState(0);
     const [activeMethod, setActiveMethod] = useState("cvd");
-    const [isTransitioning, setIsTransitioning] = useState(false);
+    const stepRefs = useRef([]);
 
-    const goTo = useCallback(
-        (index) => {
-            if (isTransitioning || index === activeStep) return;
-            setIsTransitioning(true);
-            setTimeout(() => {
-                setActiveStep(index);
-                setTimeout(() => setIsTransitioning(false), 50);
-            }, 250);
-        },
-        [isTransitioning, activeStep]
-    );
+    // Highlight the step that is crossing the middle of the screen
+    useEffect(() => {
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        setActiveStep(stepRefs.current.indexOf(entry.target));
+                    }
+                });
+            },
+            { rootMargin: "-50% 0px -50% 0px" }
+        );
+        stepRefs.current.forEach((el) => el && observer.observe(el));
+        return () => observer.disconnect();
+    }, []);
 
-    const next = useCallback(() => {
-        goTo((activeStep + 1) % steps.length);
-    }, [activeStep, goTo]);
-
-    const prev = useCallback(() => {
-        goTo((activeStep - 1 + steps.length) % steps.length);
-    }, [activeStep, goTo]);
-
-    const current = steps[activeStep];
-    const Icon = current.icon;
-    const method = methods.find((m) => m.id === activeMethod);
+    const scrollToStep = (index) => {
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        stepRefs.current[index]?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    };
 
     return (
         <section className="w-full bg-[#1A1A1A] py-20 sm:py-24 lg:py-32 px-4 sm:px-6 lg:px-12">
@@ -257,211 +254,183 @@ export default function LabGrownProcess() {
                 <div className="w-full h-px bg-white/10 mb-16 sm:mb-20" />
 
                 {/* ─── Process Steps Section ─── */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-0">
+                <div className="grid grid-cols-1 lg:grid-cols-12">
 
-                    {/* Left — Step Selector */}
-                    <div className="lg:col-span-5 border-t border-white/10">
-                        {steps.map((step, index) => {
-                            const StepIcon = step.icon;
-                            const isActive = activeStep === index;
+                    {/* Left — Step index: stays in view beside the details while they scroll (desktop only) */}
+                    <div className="hidden lg:block lg:col-span-5">
+                        <nav
+                            aria-label="Process steps"
+                            className="sticky top-[88px] flex flex-col h-[min(735px,calc(100vh-104px))] border-t border-white/10"
+                        >
+                            {steps.map((step, index) => {
+                                const StepIcon = step.icon;
+                                const isActive = activeStep === index;
 
-                            return (
-                                <div
-                                    key={step.id}
-                                    onClick={() => goTo(index)}
-                                    className={`
-                                        group relative flex items-center justify-between
-                                        px-5 sm:px-8 py-6 sm:py-7
-                                        cursor-pointer transition-all duration-500
-                                        border-b border-white/10
-                                        ${isActive ? "bg-white/[0.04]" : "hover:bg-white/[0.02]"}
-                                    `}
-                                >
-                                    {/* Active indicator bar */}
-                                    <div
-                                        className={`absolute left-0 top-0 bottom-0 w-[2px] bg-[#B88A6A] transition-all duration-500 ${
-                                            isActive ? "opacity-100" : "opacity-0"
-                                        }`}
-                                    />
-
-                                    <div className="flex items-center gap-4 sm:gap-5">
-                                        {/* Number */}
-                                        <span className={`text-xs font-light tracking-widest transition-colors duration-300 ${
-                                            isActive ? "text-[#B88A6A]" : "text-white/20"
-                                        }`}>
-                                            0{step.id}
-                                        </span>
-
-                                        {/* Icon */}
-                                        <div className={`
-                                            p-3 rounded-xl transition-all duration-300
-                                            ${isActive
-                                                ? "bg-[#B88A6A]/15 shadow-lg shadow-[#B88A6A]/5"
-                                                : "bg-white/5 group-hover:bg-white/10"}
-                                        `}>
-                                            <StepIcon className={`w-5 h-5 transition-colors duration-300 ${
-                                                isActive ? "text-[#B88A6A]" : "text-white/40 group-hover:text-white/60"
-                                            }`} />
-                                        </div>
-
-                                        {/* Text */}
-                                        <div>
-                                            <span className={`block text-base sm:text-lg font-light transition-colors duration-300 ${
-                                                isActive ? "text-white" : "text-white/50 group-hover:text-white/70"
-                                            }`}>
-                                                {step.title}
-                                            </span>
-                                            <span className={`block text-[11px] sm:text-xs tracking-wider uppercase mt-1 transition-colors duration-300 ${
-                                                isActive ? "text-[#B88A6A]/80" : "text-white/20"
-                                            }`}>
-                                                {step.subtitle}
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    {/* Arrow */}
-                                    <div
+                                return (
+                                    <button
+                                        type="button"
+                                        key={step.id}
+                                        onClick={() => scrollToStep(index)}
+                                        aria-current={isActive ? "step" : undefined}
                                         className={`
-                                            rounded-full p-2.5 sm:p-3 transition-all duration-300
-                                            ${isActive
-                                                ? "bg-[#B88A6A] text-white shadow-lg shadow-[#B88A6A]/20"
-                                                : "bg-white/5 text-white/25 group-hover:bg-white/10 group-hover:text-white/40"}
+                                            group relative flex flex-1 min-h-0 w-full items-center justify-between text-left
+                                            px-8
+                                            cursor-pointer transition-all duration-500
+                                            border-b border-white/10
+                                            ${isActive ? "bg-white/[0.04]" : "hover:bg-white/[0.02]"}
                                         `}
                                     >
-                                        <ArrowRight className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 ${
-                                            isActive ? "translate-x-0.5" : ""
-                                        }`} />
-                                    </div>
-                                </div>
-                            );
-                        })}
-
-                        {/* Step Navigation */}
-                        <div className="flex items-center justify-between px-5 sm:px-8 py-6">
-                            <div className="flex items-center gap-3">
-                                <button
-                                    onClick={prev}
-                                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-white/15 text-white/50
-                                               hover:border-[#B88A6A] hover:text-[#B88A6A] transition-all duration-300
-                                               flex items-center justify-center"
-                                >
-                                    <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-                                </button>
-                                <button
-                                    onClick={next}
-                                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-white/15 text-white/50
-                                               hover:border-[#B88A6A] hover:text-[#B88A6A] transition-all duration-300
-                                               flex items-center justify-center"
-                                >
-                                    <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-                                </button>
-                            </div>
-
-                            {/* Progress dots */}
-                            <div className="flex items-center gap-2">
-                                {steps.map((_, i) => (
-                                    <button
-                                        key={i}
-                                        onClick={() => goTo(i)}
-                                        className="group relative h-[2px] transition-all duration-500"
-                                        style={{ width: i === activeStep ? "28px" : "12px" }}
-                                    >
+                                        {/* Active indicator bar */}
                                         <div
-                                            className={`absolute inset-0 rounded-full transition-all duration-500 ${
-                                                i === activeStep ? "bg-[#B88A6A]" : "bg-white/15 group-hover:bg-white/30"
+                                            className={`absolute left-0 top-0 bottom-0 w-[2px] bg-[#B88A6A] transition-all duration-500 ${
+                                                isActive ? "opacity-100" : "opacity-0"
                                             }`}
                                         />
+
+                                        <div className="flex items-center gap-4 sm:gap-5">
+                                            {/* Number */}
+                                            <span className={`text-xs font-light tracking-widest transition-colors duration-300 ${
+                                                isActive ? "text-[#B88A6A]" : "text-white/20"
+                                            }`}>
+                                                0{step.id}
+                                            </span>
+
+                                            {/* Icon */}
+                                            <div className={`
+                                                p-3 rounded-xl transition-all duration-300
+                                                ${isActive
+                                                    ? "bg-[#B88A6A]/15 shadow-lg shadow-[#B88A6A]/5"
+                                                    : "bg-white/5 group-hover:bg-white/10"}
+                                            `}>
+                                                <StepIcon className={`w-5 h-5 transition-colors duration-300 ${
+                                                    isActive ? "text-[#B88A6A]" : "text-white/40 group-hover:text-white/60"
+                                                }`} />
+                                            </div>
+
+                                            {/* Text */}
+                                            <div>
+                                                <span className={`block text-base sm:text-lg font-light transition-colors duration-300 ${
+                                                    isActive ? "text-white" : "text-white/50 group-hover:text-white/70"
+                                                }`}>
+                                                    {step.title}
+                                                </span>
+                                                <span className={`block text-[11px] sm:text-xs tracking-wider uppercase mt-1 transition-colors duration-300 ${
+                                                    isActive ? "text-[#B88A6A]/80" : "text-white/20"
+                                                }`}>
+                                                    {step.subtitle}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {/* Arrow */}
+                                        <div
+                                            className={`
+                                                rounded-full p-2.5 sm:p-3 transition-all duration-300
+                                                ${isActive
+                                                    ? "bg-[#B88A6A] text-white shadow-lg shadow-[#B88A6A]/20"
+                                                    : "bg-white/5 text-white/25 group-hover:bg-white/10 group-hover:text-white/40"}
+                                            `}
+                                        >
+                                            <ArrowRight className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300 ${
+                                                isActive ? "translate-x-0.5" : ""
+                                            }`} />
+                                        </div>
                                     </button>
-                                ))}
-                            </div>
-                        </div>
+                                );
+                            })}
+                        </nav>
                     </div>
 
-                    {/* Right — Detail Panel with Image */}
-                    <div className="lg:col-span-7 relative overflow-hidden border-t lg:border-t border-white/10 lg:border-l">
+                    {/* Right — Every step in full, one after another */}
+                    <div className="lg:col-span-7 lg:border-l border-white/10">
+                        {steps.map((step, index) => {
+                            const StepIcon = step.icon;
 
-                        {/* ─── Hero Image Section ─── */}
-                        <div className="relative w-full h-72 sm:h-80 lg:h-96 overflow-hidden">
-                            <img
-                                key={current.id}
-                                src={current.image}
-                                alt={current.title}
-                                style={{ objectPosition: current.imagePosition || "center center" }}
-                                className={`w-full h-full object-cover transition-all duration-700 ease-out ${
-                                    isTransitioning ? "opacity-0 scale-105" : "opacity-100 scale-100"
-                                }`}
-                            />
-                            {/* Multi-layer gradient overlays for cinematic feel */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#1A1A1A] via-[#1A1A1A]/50 to-transparent" />
-                            <div className="absolute inset-0 bg-gradient-to-r from-[#1A1A1A]/30 via-transparent to-[#1A1A1A]/20" />
+                            return (
+                                <article
+                                    key={step.id}
+                                    ref={(el) => { stepRefs.current[index] = el; }}
+                                    className="relative overflow-hidden border-t border-white/10 scroll-mt-[88px]"
+                                >
+                                    {/* ─── Hero Image Section ─── */}
+                                    <div className="relative w-full h-72 sm:h-80 lg:h-96 overflow-hidden">
+                                        <img
+                                            src={step.image}
+                                            alt={step.title}
+                                            style={{ objectPosition: step.imagePosition || "center center" }}
+                                            loading="lazy"
+                                            className="w-full h-full object-cover"
+                                        />
+                                        {/* Multi-layer gradient overlays for cinematic feel */}
+                                        <div className="absolute inset-0 bg-gradient-to-t from-[#1A1A1A] via-[#1A1A1A]/50 to-transparent" />
+                                        <div className="absolute inset-0 bg-gradient-to-r from-[#1A1A1A]/30 via-transparent to-[#1A1A1A]/20" />
 
-                            {/* Step number overlaid on image */}
-                            <div className="absolute top-6 right-8 sm:top-8 sm:right-12 text-white/[0.08] text-[100px] sm:text-[140px] font-bold leading-none select-none pointer-events-none">
-                                0{current.id}
-                            </div>
+                                        {/* Step number overlaid on image */}
+                                        <div className="absolute top-6 right-8 sm:top-8 sm:right-12 text-white/[0.08] text-[100px] sm:text-[140px] font-bold leading-none select-none pointer-events-none">
+                                            0{step.id}
+                                        </div>
 
-                            {/* Image caption bar */}
-                            <div className="absolute bottom-0 left-0 right-0 px-8 sm:px-12 lg:px-16 pb-4">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-8 h-[1px] bg-[#B88A6A]/60" />
-                                    <span className="text-[#B88A6A]/70 text-[10px] sm:text-[11px] tracking-[0.25em] uppercase font-light">
-                                        {current.subtitle}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
+                                        {/* Image caption bar */}
+                                        <div className="absolute bottom-0 left-0 right-0 px-8 sm:px-12 lg:px-16 pb-4">
+                                            <div className="flex items-center gap-3">
+                                                <div className="w-8 h-[1px] bg-[#B88A6A]/60" />
+                                                <span className="text-[#B88A6A]/70 text-[10px] sm:text-[11px] tracking-[0.25em] uppercase font-light">
+                                                    {step.subtitle}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
 
-                        {/* Background subtle gradient */}
-                        <div className="absolute inset-0 bg-gradient-to-br from-[#B88A6A]/[0.03] via-transparent to-transparent pointer-events-none" />
+                                    {/* Background subtle gradient */}
+                                    <div className="absolute inset-0 bg-gradient-to-br from-[#B88A6A]/[0.03] via-transparent to-transparent pointer-events-none" />
 
-                        {/* ─── Text Content ─── */}
-                        <div
-                            className={`relative z-10 p-8 sm:p-12 lg:p-16 transition-opacity duration-250 ${
-                                isTransitioning ? "opacity-0" : "opacity-100"
-                            }`}
-                        >
-                            {/* Badge */}
-                            <div className="inline-flex items-center gap-2 px-4 py-1.5 border border-[#B88A6A]/30 rounded-full mb-8 w-fit">
-                                <div className="w-1.5 h-1.5 rounded-full bg-[#B88A6A]" />
-                                <span className="text-[#B88A6A] text-[11px] sm:text-xs tracking-[0.2em] uppercase font-light">
-                                    Step 0{current.id} — {current.subtitle}
-                                </span>
-                            </div>
+                                    {/* ─── Text Content ─── */}
+                                    <div className="relative z-10 p-8 sm:p-12 lg:p-16">
+                                        {/* Badge */}
+                                        <div className="inline-flex items-center gap-2 px-4 py-1.5 border border-[#B88A6A]/30 rounded-full mb-8 w-fit">
+                                            <div className="w-1.5 h-1.5 rounded-full bg-[#B88A6A]" />
+                                            <span className="text-[#B88A6A] text-[11px] sm:text-xs tracking-[0.2em] uppercase font-light">
+                                                Step 0{step.id} — {step.subtitle}
+                                            </span>
+                                        </div>
 
-                            {/* Icon + Title */}
-                            <div className="flex items-center gap-5 mb-8">
-                                <div className="w-14 h-14 rounded-xl bg-[#B88A6A]/10 border border-[#B88A6A]/20 flex items-center justify-center">
-                                    <Icon className="w-6 h-6 text-[#B88A6A]" />
-                                </div>
-                                <h3 className="text-white text-3xl sm:text-4xl lg:text-5xl font-light leading-tight">
-                                    {current.title}
-                                </h3>
-                            </div>
+                                        {/* Icon + Title */}
+                                        <div className="flex items-center gap-5 mb-8">
+                                            <div className="w-14 h-14 rounded-xl bg-[#B88A6A]/10 border border-[#B88A6A]/20 flex items-center justify-center">
+                                                <StepIcon className="w-6 h-6 text-[#B88A6A]" />
+                                            </div>
+                                            <h3 className="text-white text-3xl sm:text-4xl lg:text-5xl font-light leading-tight">
+                                                {step.title}
+                                            </h3>
+                                        </div>
 
-                            {/* Description */}
-                            <p className="text-white/50 text-base sm:text-lg lg:text-xl leading-relaxed font-light mb-8 sm:mb-10">
-                                {current.description}
-                            </p>
+                                        {/* Description */}
+                                        <p className="text-white/50 text-base sm:text-lg lg:text-xl leading-relaxed font-light mb-8 sm:mb-10">
+                                            {step.description}
+                                        </p>
 
-                            {/* Detail callout */}
-                            <div className="border-l-2 border-[#B88A6A]/40 pl-6 mb-10">
-                                <p className="text-white/30 text-sm sm:text-[15px] leading-relaxed font-light italic">
-                                    {current.detail}
-                                </p>
-                            </div>
+                                        {/* Detail callout */}
+                                        <div className="border-l-2 border-[#B88A6A]/40 pl-6 mb-10">
+                                            <p className="text-white/30 text-sm sm:text-[15px] leading-relaxed font-light italic">
+                                                {step.detail}
+                                            </p>
+                                        </div>
 
-                            {/* Stat */}
-                            <div className="flex items-center gap-6 pt-8 border-t border-white/10">
-                                <div>
-                                    <span className="text-white/20 text-xs tracking-[0.3em] uppercase font-light block mb-2">
-                                        {current.stat.label}
-                                    </span>
-                                    <span className="text-[#B88A6A] text-2xl sm:text-3xl font-light">
-                                        {current.stat.value}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
+                                        {/* Stat */}
+                                        <div className="flex items-center gap-6 pt-8 border-t border-white/10">
+                                            <div>
+                                                <span className="text-white/20 text-xs tracking-[0.3em] uppercase font-light block mb-2">
+                                                    {step.stat.label}
+                                                </span>
+                                                <span className="text-[#B88A6A] text-2xl sm:text-3xl font-light">
+                                                    {step.stat.value}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </article>
+                            );
+                        })}
                     </div>
 
                 </div>
