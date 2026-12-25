@@ -65,22 +65,17 @@ export default function KapuGemsHero() {
             </Canvas>
 
             {/* Static HTML Overlay */}
-            <div className="absolute inset-0 flex flex-col justify-between items-center pointer-events-none z-10 py-10 sm:py-16 md:py-20 px-4 sm:px-6 text-center">
-              {/* TOP TEXT */}
-              <div className="flex flex-col items-center gap-3 sm:gap-4 mt-2 sm:mt-4">
+            <div className="absolute inset-0 flex flex-col items-center pointer-events-none z-10 pt-8 sm:pt-10 2xl:pt-14 px-4 sm:px-6 text-center">
+              {/* HERO TEXT: all three lines sit together above the diamond */}
+              <div className="flex flex-col items-center gap-3 sm:gap-4">
                 {/* left padding = the letter-spacing after the last letter, so each line sits centred */}
                 <h2 className="pl-[0.08em] text-[clamp(1.5rem,7.5vw,1.875rem)] sm:text-4xl md:text-[2.75rem] xl:text-[3.25rem] 2xl:text-6xl leading-tight tracking-[0.08em] uppercase font-bold text-balance bg-gradient-to-r from-[#C9A27E] via-[#F7E7CE] to-[#C9A27E] bg-clip-text text-transparent drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)]">
                   Manufacturers & Exporters
                 </h2>
-                <div className="w-20 sm:w-28 h-px bg-gradient-to-r from-transparent via-[#E8CFA8] to-transparent opacity-80" />
-              </div>
-
-              {/* BOTTOM TEXT */}
-              <div className="space-y-2 sm:space-y-3 max-w-5xl mx-auto mb-4 sm:mb-8">
-                <h1 className="text-white text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-light tracking-wider opacity-90 drop-shadow-lg text-balance">
+                <h1 className="pl-[0.05em] text-white text-2xl sm:text-4xl lg:text-5xl font-light leading-tight tracking-wider drop-shadow-lg text-balance">
                   Pure Brilliance Modern Origin
                 </h1>
-                <p className="text-white/50 text-[10px] sm:text-xs md:text-sm tracking-[0.25em] uppercase font-light">
+                <p className="rounded-full border border-[#E8CFA8]/70 bg-black/70 px-4 sm:px-6 py-2 pl-[calc(1rem+0.12em)] sm:pl-[calc(1.5rem+0.2em)] text-[#F7E7CE] text-[10px] min-[400px]:text-[11px] sm:text-sm md:text-base tracking-[0.12em] sm:tracking-[0.2em] uppercase font-semibold shadow-[0_0_24px_rgba(232,207,168,0.25)]">
                   Precision Lab-Grown Diamond Synthesis
                 </p>
               </div>
