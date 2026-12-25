@@ -480,6 +480,19 @@ export default function LuxuryNavigation() {
           </nav>
         </div>
       </div>
+
+      {/* Floating inquiry button: stays in the bottom right corner of every page, under the header and mobile menu */}
+      <a
+        href={WHATSAPP_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Inquiry on WhatsApp"
+        className="group/float fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-[25] inline-flex h-14 w-14 sm:h-auto sm:w-auto items-center justify-center gap-2.5 rounded-full bg-[#B88A6A] sm:px-6 sm:py-3.5 text-sm font-semibold uppercase tracking-[0.18em] text-[#111] shadow-[0_10px_30px_rgba(0,0,0,0.55)] ring-1 ring-white/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#C99D7B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+      >
+        {whatsappIcon('w-7 h-7 sm:w-5 sm:h-5')}
+        <span className="hidden sm:inline">Inquiry</span>
+        <ArrowUpRight className="hidden sm:block w-4 h-4 transition-transform duration-300 group-hover/float:translate-x-0.5 group-hover/float:-translate-y-0.5" />
+      </a>
     </>
   );
 }
