@@ -1,7 +1,10 @@
 import React, { useRef, useState, useEffect } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Environment, ContactShadows } from '@react-three/drei'
+import { ArrowUpRight } from 'lucide-react'
 import Diamond from '../Components/Diamond'
+import WhatsAppIcon from '../Components/WhatsAppIcon'
+import { WHATSAPP_URL } from '../data/contact'
 import gsap from 'gsap'
 
 function DiamondScene({ isMobile, isTablet }) {
@@ -80,6 +83,19 @@ export default function KapuGemsHero() {
                 </p>
               </div>
             </div>                
+
+            {/* Inquiry button, in this section only. The section is a full screen tall but starts below the navbar
+                (5rem, 6rem from sm), so the offset puts the button in the corner of the screen when the page opens */}
+            <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/cta absolute z-20 right-5 sm:right-8 bottom-[calc(100vh-100svh+6.25rem)] sm:bottom-[calc(100vh-100svh+8rem)] inline-flex items-center gap-2.5 rounded-full bg-[#B88A6A] px-5 py-3 sm:px-6 sm:py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[#111] shadow-[0_10px_30px_rgba(0,0,0,0.55)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#C99D7B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+            >
+                <WhatsAppIcon className="w-5 h-5" />
+                Inquiry
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
+            </a>
 
             {/* Background */}
             <div

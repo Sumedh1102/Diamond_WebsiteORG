@@ -94,8 +94,8 @@ export default function LuxuryFooter() {
         <div className="border-t border-gray-800"></div>
       </div>
 
-      {/* Bottom Bar (the extra space below keeps the floating inquiry button off the copyright line) */}
-      <div className="max-w-7xl mx-auto px-8 pt-8 pb-24">
+      {/* Bottom Bar */}
+      <div className="max-w-7xl mx-auto px-8 py-8">
         <div className="flex flex-col md:flex-row justify-between items-center gap-6">
           {/* Brand Logo */}
           <div className="flex items-center gap-2">
