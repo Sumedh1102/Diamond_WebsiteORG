@@ -2,6 +2,22 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Ruler, BadgeCheck, Gem, ArrowRight } from "lucide-react";
 
+// The solid bottom edge in each shadow makes the buttons look raised; it flattens when pressed
+const productLinks = [
+    {
+        label: "Loose Diamonds",
+        route: "/loose-diamonds",
+        delay: "0ms",
+        style: "bg-gradient-to-b from-[#E3B892] to-[#B88A6A] shadow-[0_5px_0_#7A5840,0_14px_30px_rgba(184,138,106,0.45)] hover:shadow-[0_9px_0_#7A5840,0_22px_40px_rgba(184,138,106,0.6)] active:shadow-[0_1px_0_#7A5840]",
+    },
+    {
+        label: "Certified Diamonds",
+        route: "/certified-diamonds",
+        delay: "500ms",
+        style: "bg-gradient-to-b from-[#FFF8EC] to-[#E8D3B4] shadow-[0_5px_0_#A08B6C,0_14px_30px_rgba(247,231,206,0.25)] hover:shadow-[0_9px_0_#A08B6C,0_22px_40px_rgba(247,231,206,0.4)] active:shadow-[0_1px_0_#A08B6C]",
+    },
+];
+
 export default function DiamondFeatureSection() {
     const navigate = useNavigate();
 
@@ -136,21 +152,30 @@ export default function DiamondFeatureSection() {
 
                                 {/* Product-specific CTA */}
                                 {activeFeature.id === 1 && (
-                                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                                        <button
-                                            onClick={() => navigate("/loose-diamonds")}
-                                            className="px-7 py-3.5 bg-[#B88A6A] text-white rounded-full font-light text-sm tracking-wider
-                                                       hover:bg-[#A67958] transition-all duration-300 shadow-lg shadow-[#B88A6A]/20 hover:scale-105"
-                                        >
-                                            Loose Diamonds
-                                        </button>
-                                        <button
-                                            onClick={() => navigate("/certified-diamonds")}
-                                            className="px-7 py-3.5 bg-transparent border border-white/20 text-white rounded-full font-light text-sm tracking-wider
-                                                       hover:bg-white/5 transition-all duration-300 hover:scale-105"
-                                        >
-                                            Certified Diamonds
-                                        </button>
+                                    <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch justify-center gap-5">
+                                        {productLinks.map((link) => (
+                                            /* The wrapper does the repeating "pop" so it never fights the button's own hover movement */
+                                            <div
+                                                key={link.route}
+                                                className="sm:flex-1 motion-safe:animate-cta-pop hover:[animation-play-state:paused]"
+                                                style={{ animationDelay: link.delay }}
+                                            >
+                                                <button
+                                                    type="button"
+                                                    onClick={() => navigate(link.route)}
+                                                    className={`group/cta flex w-full items-center justify-between gap-3 whitespace-nowrap rounded-full py-2.5 pl-6 pr-2.5
+                                                               text-[15px] font-semibold tracking-wide text-[#1A1A1A] cursor-pointer
+                                                               transition-all duration-200 hover:-translate-y-1 active:translate-y-1
+                                                               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-[#1A1A1A]
+                                                               ${link.style}`}
+                                                >
+                                                    {link.label}
+                                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1A1A1A] text-[#F7E7CE]">
+                                                        <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        ))}
                                     </div>
                                 )}
 
